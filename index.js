@@ -16,6 +16,74 @@ const pool = new Pool({
 
 app.use(express.json());
 
+// Routes Start from here ===============================================================
+
+// Here we didn't use id in req because it generate automaticly 
+app.post("/posts", async (req, res) => {
+  const { title, content, author } = req.body;
+  try {
+    const result = await pool.query(
+      "INSERT INTO postapi_posts (title, content, author) VALUES ($1, $2, $3) RETURNING *",
+      [title, content, author],
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+// We use the id in request because we want it to modify the post 
+app.patch("/posts/:id", async (req, res) => {
+  const { id } = req.params;
+  const { title, content, author } = req.body;
+  try {
+    const result = await pool.query(
+      "UPDATE postapi_posts SET title = $1, content = $2, author = $3 WHERE id = $4 RETURNING *",
+      [title, content, author, id],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+
+
+// Here I use req object to get the id from params properety 
+app.get("/posts/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query("SELECT * FROM postapi_posts WHERE id = $1", [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+
+app.get("/posts", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM postapi_posts");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+
+// Here I connect with the Data Base by Using the query method on the pool object 
 app.get("/db-check", async (req, res) => {
   const result = await pool.query("SELECT NOW()");
   res.json(result.rows[0]);
