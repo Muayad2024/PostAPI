@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment variables (IMPORTANT - contains your DB password!)
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build output (if any)
+dist/
+build/
